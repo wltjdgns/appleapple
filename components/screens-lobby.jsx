@@ -6,6 +6,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
   const [step, setStep] = React.useState(initialRoomId ? 'waiting' : 'select');
   const [roomTitle, setRoomTitle] = React.useState('');
   const [roomPassword, setRoomPassword] = React.useState('');
+  const [coinsAllowed, setCoinsAllowed] = React.useState(false);
   const [roomId, setRoomId] = React.useState(initialRoomId || '');
   const [roomData, setRoomData] = React.useState(null);
   const [error, setError] = React.useState('');
@@ -126,7 +127,9 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
             players: players,
             boardData: data.boardData,
             isHost: false,
-            userId: userId
+            userId: userId,
+            coinsAllowed: !!(data.config && data.config.coinsAllowed),
+            startTime: data.startTime
           });
         }
       }
@@ -149,7 +152,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
       const pw = roomPassword.trim();
       const title = roomTitle.trim() || `${displayName}의 방`;
       const isPublic = !pw;
-      const { roomId: rid, cleanup } = await window.createRoom(config, isPublic, userId, displayName, null, pw || null, title);
+      const { roomId: rid, cleanup } = await window.createRoom({ ...config, coinsAllowed }, isPublic, userId, displayName, null, pw || null, title);
       setRoomId(rid);
       setIsHost(true);
       setCleanupFn(() => cleanup);
@@ -217,7 +220,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
         }, 1000);
       });
 
-      await window.startMultiGame(roomId, boardData);
+      const startTime = await window.startMultiGame(roomId, boardData);
 
       if (unsubscribeRef.current) {
         unsubscribeRef.current();
@@ -229,7 +232,9 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
         players: players,
         boardData: boardData,
         isHost: true,
-        userId: userId
+        userId: userId,
+        coinsAllowed: !!(roomData && roomData.config && roomData.config.coinsAllowed),
+        startTime
       });
     } catch (e) {
       setError(e.message || '게임 시작에 실패했습니다.');
@@ -415,6 +420,10 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
             key: val, text, on: config.clearType === val, pick: () => onConfigChange('clearType', val)
           })))}
 
+          {segmentGroup('코인 사용', [[false, '불가능'], [true, '가능']].map(([val, text]) => ({
+            key: text, text, on: coinsAllowed === val, pick: () => setCoinsAllowed(val)
+          })))}
+
           <div>
             <span style={labelStyle}>방 제목</span>
             <input
@@ -528,6 +537,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                       <span>{room.config.cols}×{room.config.rows}</span>
                       <span>{room.config.clearType === 'original' ? '오리지널' : '10배수'}</span>
                       <span>{room.playerCount}/10명</span>
+                      <span>{room.config.coinsAllowed ? '코인 사용 가능' : '코인 사용 불가'}</span>
                     </div>
                   </div>
                   <button
@@ -679,6 +689,9 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
           <h1 style={sectionTitle}>대기실</h1>
           <p style={{ ...subtitleStyle, fontSize: 13 }}>
             {isHost ? '게스트를 기다리는 중...' : '호스트가 게임을 시작할 때까지 대기하세요.'}
+          </p>
+          <p data-coin-rule style={{ ...subtitleStyle, fontSize: 13, fontWeight: 600, color: 'var(--ink-soft)' }}>
+            {roomData && roomData.config && roomData.config.coinsAllowed ? '코인 사용 가능' : '코인 사용 불가'}
           </p>
         </div>
 

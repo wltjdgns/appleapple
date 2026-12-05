@@ -43,6 +43,10 @@ function App() {
   const [lbFilters, setLbFilters] = useState({ time: '120', size: '17x10', sort: 'highScore', clearType: 'original' });
   const [finalScore, setFinalScore] = useState(0);
   const [finishReason, setFinishReason] = useState('quit');
+  const [finalHelped, setFinalHelped] = useState(false);
+  const [earned, setEarned] = useState(null);
+  const gameSeqRef = useRef(0); // 판(혼자 하기)·대결마다 하나씩, 코인을 한 번만 주는 key
+  const helpedRef = useRef(false);
 
   const breakpoint = useBreakpoint();
 
@@ -152,6 +156,7 @@ function App() {
   // Firebase Auth integration
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((u) => {
+      Coins.refresh();
       if (u && !u.isAnonymous) {
         setUser(u);
       } else {
@@ -186,12 +191,14 @@ function App() {
       console.warn('익명 로그인 실패:', e.code || e.message);
     }
     currentUser = { uid, displayName: nickname };
+    Coins.refresh();
     setUser(currentUser);
     replaceScreenTo('main');
   };
 
   const handleLogout = async () => {
     await logout();
+    Coins.refresh();
     setUser(null);
     replaceScreenTo('main');
   };
@@ -205,17 +212,40 @@ function App() {
       boardData = SeedGenerator.randomGen(gameConfig.rows, gameConfig.cols);
     }
     newEngine.initBoard(boardData);
+    gameSeqRef.current += 1;
+    helpedRef.current = false;
     setEngine(newEngine);
     setMusicKey(k => k + 1);
     navigateTo('game');
+  };
+
+  // 혼자 하기 보상: 시간제는 시간이 끝나거나(더 묶을 사과가 없어도) 판을 비웠을 때, 무한 모드는 판을 비웠을 때만. 그만하기는 없음
+  const grantSoloCoins = (score, reason) => {
+    const seq = gameSeqRef.current;
+    const key = 'solo:' + seq;
+    const earns = reason !== 'quit' && (gameConfig.timeMode !== 'infinite' || reason === 'clear');
+    if (earns) {
+      const amount = CoinRules.reward('apple', { score });
+      if (amount > 0) grantCoins(key, '점수 보상', earnCoins(amount, 'apple-score'));
+      grantCoins(key, '오늘의 첫 판', claimDailyCoins);
+    }
+    setEarned(earns ? undefined : null);
+    grantCoins(key, null).then(e => { if (gameSeqRef.current === seq) setEarned(e); });
   };
 
   const finishGame = (score, reason = 'quit', finalPlayers = null) => {
     setFinalScore(score);
     setFinishReason(reason);
     const playTime = 120;
-    if (window.saveGameRecord && !multiState) {
+    const helped = !multiState && helpedRef.current;
+    setFinalHelped(helped);
+    // 시간 추가(도움)를 쓴 판은 최고 기록·랭킹에 반영하지 않으려고 기록 저장을 통째로 건너뛴다
+    if (window.saveGameRecord && !multiState && !helped) {
       window.saveGameRecord(gameConfig, score, playTime);
+    }
+    if (!multiState) grantSoloCoins(score, reason);
+    if (multiState && multiState.coinsAllowed && gameConfig.timeMode !== 'infinite') {
+      window.finishMultiPlayer(multiState.roomId, multiState.userId).catch(e => console.error('finishMultiPlayer failed:', e));
     }
     if (multiState && finalPlayers && Object.keys(finalPlayers).length > 0) {
       setMultiState(prev => prev ? { ...prev, finalPlayers } : null);
@@ -321,7 +351,8 @@ function App() {
             initialRoomId={multiState ? multiState.roomId : null}
             initialIsHost={multiState ? multiState.isHost : false}
             onGameStart={(ms) => {
-              setMultiState(ms);
+              gameSeqRef.current += 1;
+              setMultiState({ ...ms, matchKey: 'match:' + gameSeqRef.current });
               const newEngine = new GameEngine(gameConfig.rows, gameConfig.cols);
               newEngine.initBoard(ms.boardData);
               setEngine(newEngine);
@@ -369,6 +400,7 @@ function App() {
             onFinish={(score, reason, finalPlayers) => finishGame(score, reason, finalPlayers)}
             onRestart={startGame}
             multiState={multiState}
+            onHelp={() => { helpedRef.current = true; }}
             breakpoint={breakpoint}
           />
         );
@@ -378,6 +410,8 @@ function App() {
             score={finalScore}
             config={gameConfig}
             reason={finishReason}
+            helped={finalHelped}
+            earned={earned}
             appleShape={appleShape}
             onRestart={startGame}
             onNewSettings={() => navigateTo('settings')}

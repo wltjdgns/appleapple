@@ -621,7 +621,7 @@ function CoopWaiting({ roomId, roomData, userId, isHost, onStartGame, onLeave })
 }
 
 // ─── 결과 화면 ─────────────────────────────────────────────────────────────
-function CoopResult({ roomData, userId, onBack }) {
+function CoopResult({ roomData, userId, earned, onBack }) {
   const players = roomData.players || {};
   const scores  = roomData.scores  || {};
   const result  = roomData.result  || {};
@@ -659,6 +659,8 @@ function CoopResult({ roomData, userId, onBack }) {
             </div>
           ))}
         </div>
+
+        {earned && (earned.lines.length > 0 || earned.error) && <CoinEarned earned={earned} />}
 
         <button onClick={onBack} style={coopUI.btn}>메인으로 돌아가기</button>
       </div>
@@ -737,6 +739,16 @@ function CoopScreen({ user, config, appleShape, onBack, breakpoint }) {
 
   const cleanupRef   = React.useRef(null);
   const unsubRef     = React.useRef(null);
+
+  // 협력은 코인을 쓰지 않고, 끝까지 한 판에 오늘의 첫 판 보너스만 준다 (방·시작 시각마다 한 번)
+  const [coopEarned, setCoopEarned] = React.useState(null);
+  React.useEffect(() => {
+    if (step !== 'result' || !roomId) return;
+    let alive = true;
+    const key = 'coop:' + roomId + ':' + (roomData && roomData.startedAt);
+    grantCoins(key, '오늘의 첫 판', claimDailyCoins).then(e => alive && setCoopEarned(e));
+    return () => { alive = false; };
+  }, [step, roomId]);
 
   const userId      = user ? user.uid : null;
   const displayName = user ? (user.displayName || user.name || '플레이어') : '플레이어';
@@ -904,6 +916,7 @@ function CoopScreen({ user, config, appleShape, onBack, breakpoint }) {
       <CoopResult
         roomData={roomData}
         userId={userId}
+        earned={coopEarned}
         onBack={() => { handleLeave(); onBack(); }}
       />
     );

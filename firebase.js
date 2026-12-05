@@ -20,6 +20,7 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const rtdb = firebase.database();
 const provider = new firebase.auth.GoogleAuthProvider();
+window.FIREBASE_READY = true;
 
 var currentUser = null;
 var isGuest = false;
@@ -68,13 +69,11 @@ window.loginAsGuest = () => {
 async function ensureUserDocument(user) {
     const userRef = db.collection('users').doc(user.uid);
     try {
-        const userSnap = await userRef.get();
-        if (!userSnap.exists) {
-            await userRef.set({
-                gameNickname: null,
-                records: {}
-            });
-        }
+        // 문서가 없을 때만, transaction + merge 로: 같은 순간 coins.js 가 만든 wallet 등 다른 필드를 지우지 않게
+        await db.runTransaction(async (tx) => {
+            const userSnap = await tx.get(userRef);
+            if (!userSnap.exists) tx.set(userRef, { gameNickname: null, records: {} }, { merge: true });
+        });
     } catch (e) {
         console.error("Error ensuring user document:", e);
     }

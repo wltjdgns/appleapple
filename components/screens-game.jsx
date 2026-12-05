@@ -1,6 +1,6 @@
 // Game scene components
 
-function HUD({ score, time, warn, mode, onStyleToggle, onQuit, musicEnabled, onMusicToggle, breakpoint }) {
+function HUD({ score, time, warn, mode, onStyleToggle, onQuit, musicEnabled, onMusicToggle, showCoins, breakpoint }) {
   const { isMobile, isTablet, isShortScreen } = breakpoint || {};
   const hudPadding = (isMobile || isShortScreen) ? '6px 12px' : isTablet ? '10px 16px' : '12px 20px';
   const scoreFontSize = (isMobile || isShortScreen) ? 22 : isTablet ? 30 : 40;
@@ -8,7 +8,7 @@ function HUD({ score, time, warn, mode, onStyleToggle, onQuit, musicEnabled, onM
   const btnFontSize = (isMobile || isShortScreen) ? 13 : 15;
   return (
     <div style={{
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap',
       padding: hudPadding, color: 'var(--ink)', zIndex: 10, whiteSpace: 'nowrap', gap: 8
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: (isMobile || isShortScreen) ? 12 : 20 }}>
@@ -26,7 +26,8 @@ function HUD({ score, time, warn, mode, onStyleToggle, onQuit, musicEnabled, onM
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: (isMobile || isShortScreen) ? 12 : 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: (isMobile || isShortScreen) ? 12 : 20, marginLeft: 'auto' }}>
+         {showCoins && <CoinPill />}
          <button onClick={onMusicToggle} style={{
            padding: btnPadding, borderRadius: 12, border: '1px solid var(--hairline)',
            background: 'var(--paper-warm)', color: 'var(--ink)', cursor: 'pointer',
@@ -91,8 +92,17 @@ function GameGrid({ board, cellSize, selection, appleShape, transposed }) {
 
 function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCustomColorChange,
   appleShape, onAppleShapeChange, stylePresets, onQuit, onFinish, onRestart, musicEnabled, onMusicToggle,
-  multiState, breakpoint }) {
+  multiState, onHelp, breakpoint }) {
   const { isMobile, isTablet, isShortScreen, isUltrawide } = breakpoint || {};
+  const coinsOn = !multiState || !!multiState.coinsAllowed;
+  const timeHelpOn = coinsOn && config.timeMode !== 'infinite';
+  const timePrice = CoinRules.price('apple', 'time');
+  const coins = useCoins();
+  const [timeHelp, setTimeHelp] = React.useState('idle'); // idle | busy | used
+  const [helpError, setHelpError] = React.useState('');
+  const [over, setOver] = React.useState(false);
+  const liveRef = React.useRef(null); // 지금 진행 중인 판의 engine, 끝나면 null
+  const helpGameRef = React.useRef(null); // 시간 추가를 시작한 판 (빠른 두 번 누름도 한 번만)
   const [board, setBoard] = React.useState([]);
   const [score, setScore] = React.useState(0);
   const [timeLeft, setTimeLeft] = React.useState(0);
@@ -123,7 +133,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
     });
     const unsubRoom = window.listenRoom(multiState.roomId, (data) => {
       if (data && data.status === 'finished') {
-        onFinish(engine ? engine.getScore() : 0, 'timeover', data.players || {});
+        endGame(engine ? engine.getScore() : 0, 'timeover', data.players || {});
       }
     });
     if (window.listenChat) {
@@ -169,6 +179,51 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
   }, [config.cols, config.rows]);
 
   React.useEffect(() => {
+    liveRef.current = engine;
+    setTimeHelp('idle');
+    setHelpError('');
+    setOver(false);
+    return () => { liveRef.current = null; };
+  }, [engine]);
+
+  const endGame = (...args) => {
+    liveRef.current = null;
+    onFinish(...args);
+  };
+
+  // 코인을 먼저 쓰고, 성공했을 때만 10초를 더한다. 그 사이 판이 끝났으면 돌려준다
+  const buyTime = async () => {
+    const game = liveRef.current;
+    if (!game || helpGameRef.current === game) return;
+    helpGameRef.current = game;
+    setTimeHelp('busy');
+    setHelpError('');
+    const fail = () => {
+      if (liveRef.current !== game) return;
+      helpGameRef.current = null;
+      setTimeHelp('idle');
+      setHelpError('코인을 쓰지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    };
+    const refund = () => Coins.earn(timePrice, 'apple-time-refund');
+    const paid = await Coins.spend(timePrice, 'apple-time');
+    if (!paid) return fail();
+    if (liveRef.current !== game) return refund();
+    if (multiState) {
+      try {
+        await window.markMultiExtra(multiState.roomId, multiState.userId, 10);
+      } catch (e) {
+        console.error('markMultiExtra failed:', e);
+        refund();
+        return fail();
+      }
+      if (liveRef.current !== game) return refund();
+    }
+    setTimeLeft(t => t + 10);
+    setTimeHelp('used');
+    if (onHelp) onHelp();
+  };
+
+  React.useEffect(() => {
      if (engine) {
        setBoard([...engine.getBoard().map(r => [...r])]);
        setScore(engine.getScore());
@@ -184,7 +239,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
       setTimeLeft(prev => {
         if (prev <= 1) {
           clearInterval(timer);
-          onFinish(engine.getScore(), 'timeover', multiPlayersRef.current || {});
+          endGame(engine.getScore(), 'timeover', multiPlayersRef.current || {});
           return 0;
         }
         return prev - 1;
@@ -290,7 +345,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
           if (multiState && config.timeMode === 'infinite' && window.finishMultiGame) {
             window.finishMultiGame(multiState.roomId, multiState.userId);
           }
-          onFinish(engine.getScore(), 'clear', multiPlayersRef.current || {});
+          endGame(engine.getScore(), 'clear', multiPlayersRef.current || {});
         } else if (!multiState && !engine.hasAvailableMoves(config.clearType)) {
            const endEffect = {
              id: Date.now() + 1,
@@ -299,6 +354,8 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
              y: containerRef.current.getBoundingClientRect().height / 2
            };
            setFloatingTexts(prev => [...prev, endEffect]);
+           liveRef.current = null;
+           setOver(true);
            setTimeout(() => onFinish(engine.getScore(), 'nomoves', multiPlayersRef.current || {}), 1500);
         }
       }
@@ -335,6 +392,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
         onQuit={onQuit}
         musicEnabled={musicEnabled}
         onMusicToggle={onMusicToggle}
+        showCoins={coinsOn}
         breakpoint={breakpoint}
       />
 
@@ -352,6 +410,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
                 }}>
                   <span style={{ maxWidth: 96, overflow: 'hidden', textOverflow: 'ellipsis' }}>{i + 1}. {p.displayName || '플레이어'}</span>
                   <b style={{ fontFamily: 'var(--font-num)' }}>{p.score || 0}</b>
+                  {p.extra > 0 && <span data-extra style={{ fontSize: 11, fontWeight: 700 }}>+{p.extra}초</span>}
                 </span>
               );
             })}
@@ -541,8 +600,21 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
       </div>
 
       {/* Game Footer Actions */}
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: (isMobile || isShortScreen) ? 8 : 12, paddingBottom: (isMobile || isShortScreen) ? 4 : 10 }}>
-        <button onClick={() => onFinish(engine.getScore(), 'quit', multiPlayersRef.current || {})} style={{
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: (isMobile || isShortScreen) ? 8 : 12, paddingBottom: (isMobile || isShortScreen) ? 4 : 10,
+        paddingRight: multiState && timeHelpOn && !chatVisible ? 76 : 0 }}>
+        {timeHelpOn && (
+          <button data-time-help data-nodrag onClick={buyTime} disabled={over || timeHelp !== 'idle' || coins < timePrice} style={{
+            minHeight: 44, padding: '0 14px', borderRadius: 16, border: '1px solid var(--hairline)', background: 'var(--paper)', color: 'var(--ink)',
+            fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: (isMobile || isShortScreen) ? 13 : 15, whiteSpace: 'nowrap',
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            cursor: over || timeHelp !== 'idle' || coins < timePrice ? 'not-allowed' : 'pointer',
+            opacity: over || timeHelp !== 'idle' || coins < timePrice ? 0.5 : 1
+          }}>
+            {timeHelp === 'used' ? '시간 +10초 사용함' : '시간 +10초'}
+            {timeHelp !== 'used' && <><span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--coin)' }} />{timePrice}</>}
+          </button>
+        )}
+        <button onClick={() => endGame(engine.getScore(), 'quit', multiPlayersRef.current || {})} style={{
            padding: (isMobile || isShortScreen) ? '8px 14px' : isTablet ? '11px 18px' : '14px 24px', background: 'var(--ink)', color: 'var(--paper)', border: 'none', borderRadius: 16,
            cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: (isMobile || isShortScreen) ? 13 : 16
         }}>그만하기</button>
@@ -556,6 +628,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
            padding: (isMobile || isShortScreen) ? '8px 14px' : isTablet ? '11px 18px' : '14px 24px', background: 'var(--paper-warm)', color: 'var(--ink)', border: '1px solid var(--hairline)', borderRadius: 16,
            cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: (isMobile || isShortScreen) ? 13 : 16
         }}>나가기</button>
+        {helpError && <div data-help-error style={{ flexBasis: '100%', textAlign: 'center', fontSize: 13, color: 'var(--apple-deep)' }}>{helpError}</div>}
       </div>
 
       {/* Restart Confirmation Modal */}

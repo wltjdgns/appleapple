@@ -9,16 +9,60 @@ const RS_RANK = (i) => ({
   color: i < 3 ? 'var(--apple)' : 'var(--ink-mute)'
 });
 
-function ResultScreen({ score, config, reason, appleShape, onRestart, onNewSettings, onMain, onLeaderboard, multiState, onMultiRematch, onMultiLeave, breakpoint }) {
+const RS_GRACE = 5; // 초: 기기 시계 차이와 늦게 도착한 알림을 기다리는 여유
+const RS_matchDone = new Set();
+
+// 코인 사용 가능 방(시간제)에서는 시간을 더 쓴 사람이 끝날 때까지 결과를 확정하지 않는다.
+// 기다리는 사람: status 가 playing 이고 시작 시각 + 제한 시간 + 더한 시간 + 여유가 아직 안 지난 사람 (나간 사람은 노드가 지워져 빠진다)
+function useMatchResult(multiState, timeMode) {
+  const limit = parseInt(timeMode);
+  const waits = !!(multiState && multiState.coinsAllowed && limit > 0 && multiState.startTime);
+  const [players, setPlayers] = React.useState(multiState ? multiState.finalPlayers : null);
+  const [final, setFinal] = React.useState(!waits);
+  const [, setTick] = React.useState(0);
+  React.useEffect(() => {
+    if (!waits || final) return;
+    const off = window.listenPlayers(multiState.roomId, p => setPlayers(prev => (Object.keys(p).length ? p : prev)));
+    const iv = setInterval(() => setTick(t => t + 1), 1000);
+    return () => { off(); clearInterval(iv); };
+  }, [waits, final]);
+  const pending = waits && !final && Object.entries(players || {}).some(([uid, p]) =>
+    uid !== multiState.userId && p.status === 'playing' && Date.now() < multiState.startTime + (limit + (p.extra || 0) + RS_GRACE) * 1000);
+  React.useEffect(() => { if (waits && !final && !pending) setFinal(true); }, [waits, final, pending]);
+  return { players: waits ? players : multiState && multiState.finalPlayers, final };
+}
+
+function ResultScreen({ score, config, reason, helped, earned, appleShape, onRestart, onNewSettings, onMain, onLeaderboard, multiState, onMultiRematch, onMultiLeave, breakpoint }) {
   const isMulti = !!(multiState && multiState.finalPlayers && Object.keys(multiState.finalPlayers).length > 0);
+  const match = useMatchResult(isMulti ? multiState : null, config.timeMode);
 
   const rankedPlayers = isMulti
-    ? Object.entries(multiState.finalPlayers)
+    ? Object.entries(match.players || {})
         .sort((a, b) => (b[1].score || 0) - (a[1].score || 0))
     : [];
 
+  // 대결 보상: 결과가 확정된 뒤 한 번만. 2명 이상에서 점수가 2등보다 높은 1등 +10, 끝까지 한 사람은 오늘의 첫 판
+  const [matchEarned, setMatchEarned] = React.useState(null);
+  const matchKey = isMulti ? multiState.matchKey : null;
+  React.useEffect(() => {
+    if (!matchKey || !match.final) return;
+    if (!RS_matchDone.has(matchKey)) {
+      RS_matchDone.add(matchKey);
+      if (reason !== 'quit') {
+        const [first, second] = rankedPlayers;
+        if (second && first[0] === multiState.userId && (first[1].score || 0) > (second[1].score || 0)) {
+          grantCoins(matchKey, '대결 1등', earnCoins(CoinRules.MATCH_WIN, 'apple-match-win'));
+        }
+        grantCoins(matchKey, '오늘의 첫 판', claimDailyCoins);
+      }
+    }
+    let alive = true;
+    grantCoins(matchKey, null).then(e => alive && setMatchEarned(e));
+    return () => { alive = false; };
+  }, [matchKey, match.final]);
+
   const title = isMulti
-    ? (rankedPlayers[0] && rankedPlayers[0][0] === multiState.userId ? '1등이에요' : '게임 끝')
+    ? (!match.final ? '다른 플레이어를 기다리는 중' : rankedPlayers[0] && rankedPlayers[0][0] === multiState.userId ? '1등이에요' : '게임 끝')
     : (reason === 'clear' ? '모두 땄어요' : (reason === 'nomoves' ? '더 묶을 수 있는 사과가 없어요' : '게임 끝'));
 
   return (
@@ -45,6 +89,7 @@ function ResultScreen({ score, config, reason, appleShape, onRestart, onNewSetti
                       {p.displayName || '플레이어'}
                       {me && <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--ink-mute)', marginLeft: 6 }}>(나)</span>}
                     </span>
+                    {p.extra > 0 && <span data-extra style={{ flexShrink: 0, fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)', background: 'var(--paper-dark)', borderRadius: 6, padding: '2px 6px' }}>+{p.extra}초</span>}
                     <span style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: i === 0 ? 'var(--apple)' : 'var(--ink)' }}>
                       {p.score || 0}
                     </span>
@@ -53,8 +98,13 @@ function ResultScreen({ score, config, reason, appleShape, onRestart, onNewSetti
               })}
             </div>
 
+            {!match.final && <p data-match-wait style={{ fontSize: 13, color: 'var(--ink-mute)', textAlign: 'center', margin: 0 }}>시간을 더 쓴 플레이어가 끝나면 순위가 정해집니다.</p>}
+            {matchEarned && (matchEarned.lines.length > 0 || matchEarned.error) && (
+              <div style={{ background: 'var(--paper)', border: '1px solid var(--hairline)', borderRadius: 16, padding: '12px 20px', textAlign: 'center' }}><CoinEarned earned={matchEarned} /></div>
+            )}
+
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
-              <PrimaryButton onClick={onMultiRematch} variant="primary">
+              <PrimaryButton onClick={onMultiRematch} variant="primary" disabled={!match.final}>
                 {multiState.isHost ? '한 판 더 (같은 방)' : '한 판 더 (대기)'}
               </PrimaryButton>
               <PrimaryButton onClick={onMultiLeave} variant="secondary">나가기</PrimaryButton>
@@ -74,7 +124,12 @@ function ResultScreen({ score, config, reason, appleShape, onRestart, onNewSetti
                 fontFamily: 'var(--font-num)', fontSize: 'clamp(56px, 14vw, 88px)', fontWeight: 800, lineHeight: 1.05,
                 color: 'var(--apple)', letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums'
               }}>{score}</div>
+              {helped && <div data-helped style={{ fontSize: 14, color: 'var(--ink-mute)', marginTop: 6 }}>도움을 써서 최고 기록과 랭킹에는 반영되지 않았습니다.</div>}
             </div>
+
+            {earned !== null && (
+              <div style={{ background: 'var(--paper)', border: '1px solid var(--hairline)', borderRadius: 16, padding: '12px 20px', textAlign: 'center' }}><CoinEarned earned={earned} /></div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <PrimaryButton onClick={onRestart} variant="primary">같은 설정으로 한 번 더</PrimaryButton>

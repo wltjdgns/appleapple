@@ -7,7 +7,7 @@
  *   host: string
  *   status: "waiting"|"playing"|"finished"
  *   seed: number
- *   config: { timeMode, rows, cols, seedType, clearType }
+ *   config: { timeMode, rows, cols, seedType, clearType, coinsAllowed }  (coinsAllowed 없으면 불가)
  *   startTime: number
  *   isPublic: boolean
  *   boardData: number[][] (2D 배열 - 호스트가 생성)
@@ -16,6 +16,7 @@
  *     score: number
  *     status: "waiting"|"playing"|"finished"
  *     joinedAt: number
+ *     extra: number (코인으로 더한 시간(초), 코인 사용 가능 방에서만)
  */
 
 function generateRoomId() {
@@ -146,7 +147,7 @@ window.findOrCreatePublicRoom = async function(config, userId, displayName) {
 
   if (isHost) {
     // 방 생성 후 풀에 roomId 등록
-    const { roomId: rid, cleanup } = await window.createRoom(config, true, userId, displayName, poolKey);
+    const { roomId: rid, cleanup } = await window.createRoom({ ...config, coinsAllowed: false }, true, userId, displayName, poolKey);
     await poolRef.update({ roomId: rid });
     // 연결 끊기면 풀 삭제
     poolRef.onDisconnect().remove();
@@ -199,8 +200,9 @@ window.startMultiGame = async function(roomId, boardData) {
   const players = roomData.players || {};
 
   const updates = {};
+  const startTime = Date.now();
   updates['status'] = 'playing';
-  updates['startTime'] = Date.now();
+  updates['startTime'] = startTime;
   updates['boardData'] = boardData;
 
   for (const uid of Object.keys(players)) {
@@ -214,6 +216,23 @@ window.startMultiGame = async function(roomId, boardData) {
   if (poolKey) {
     await rtdb.ref('matchmaking_pools/' + poolKey).remove();
   }
+  return startTime;
+};
+
+/**
+ * 코인 사용 가능 방: 내 시간 추가를 알림 (다른 사람 결과 화면이 이만큼 더 기다림)
+ */
+window.markMultiExtra = async function(roomId, userId, seconds) {
+  await rtdb.ref('rooms/' + roomId + '/players/' + userId + '/extra').set(seconds);
+};
+
+/**
+ * 코인 사용 가능 방: 내 판이 끝났음을 알림. 이미 나간 사람의 노드를 다시 만들지 않게 있을 때만 쓴다
+ */
+window.finishMultiPlayer = async function(roomId, userId) {
+  const ref = rtdb.ref('rooms/' + roomId + '/players/' + userId);
+  const snap = await ref.once('value');
+  if (snap.exists()) await ref.child('status').set('finished');
 };
 
 /**
@@ -310,6 +329,7 @@ window.resetRoomForRematch = async function(roomId) {
     updates['players/' + uid + '/score'] = 0;
     updates['players/' + uid + '/status'] = 'waiting';
     updates['players/' + uid + '/ready'] = false;
+    updates['players/' + uid + '/extra'] = null;
   }
   await roomRef.update(updates);
 };
@@ -374,12 +394,14 @@ window.recordRoundResults = async function(roomId) {
   if (!snapshot.exists()) return;
 
   const players = snapshot.val().players || {};
+  const coinsAllowed = !!(snapshot.val().config && snapshot.val().config.coinsAllowed);
   const sorted = Object.entries(players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
 
   const updates = {};
   sorted.forEach(([uid, p], i) => {
     updates['players/' + uid + '/roundsPlayed'] = (p.roundsPlayed || 0) + 1;
-    if (i === 0) {
+    // 코인 사용 가능 방의 판은 전적(승수)을 올리지 않는다
+    if (i === 0 && !coinsAllowed) {
       updates['players/' + uid + '/wins'] = (p.wins || 0) + 1;
     }
   });

@@ -117,6 +117,56 @@ function PrimaryButton({ children, variant = "primary", disabled = false, icon =
   );
 }
 
+function useCoins() {
+  const [coins, setCoins] = React.useState(Coins.balance());
+  React.useEffect(() => Coins.subscribe(setCoins), []);
+  return coins;
+}
+
+function CoinPill() {
+  const coins = useCoins();
+  return (
+    <span data-coins data-nodrag style={{
+      display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0, padding: '3px 8px', borderRadius: 999,
+      border: '1px solid var(--hairline)', background: 'var(--paper)', color: 'var(--ink)',
+      fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, lineHeight: '20px', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap'
+    }}>
+      <span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--coin)', flexShrink: 0 }} />
+      코인 {coins}
+    </span>
+  );
+}
+
+// Coins.lastError() belongs to the operation whose promise just resolved, so read it in the first then
+const coinStatus = p => p.then(value => ({ value, ok: !Coins.lastError() }));
+const CN_grants = {};
+// key 하나(한 판)마다 label 별로 한 번만 실행. label 이 null 이면 지금까지 받은 것만 돌려준다
+function grantCoins(key, label, run) {
+  const g = CN_grants[key] || (CN_grants[key] = { lines: [], error: false, seen: {}, chain: Promise.resolve() });
+  if (label && !g.seen[label]) {
+    g.seen[label] = true;
+    g.chain = g.chain.then(async () => {
+      const { value, ok } = await run();
+      if (!ok) g.error = true;
+      else if (value > 0) g.lines.push([label, value]);
+    });
+  }
+  return g.chain.then(() => ({ lines: [...g.lines], error: g.error }));
+}
+const earnCoins = (amount, reason) => () => coinStatus(Coins.earn(amount, reason)).then(r => ({ ok: r.ok, value: amount }));
+const claimDailyCoins = () => coinStatus(Coins.claimDaily());
+
+function CoinEarned({ earned }) {
+  if (!earned) return <div style={{ fontSize: 14, color: 'var(--ink-mute)' }}>코인 받는 중</div>;
+  return (
+    <div data-earned style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+      {earned.lines.map(([label, n]) => <div key={label} style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink-soft)' }}>{label} +{n}</div>)}
+      {earned.error && <div style={{ fontSize: 14, color: 'var(--apple-deep)' }}>코인을 저장하지 못했습니다.</div>}
+      <CoinPill />
+    </div>
+  );
+}
+
 function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout, onLoginAsGuest, onMultiplayer, onNicknameEdit }) {
   const [modalOpen, setModalOpen] = React.useState(false);
   const [askName, setAskName] = React.useState(false);
@@ -146,8 +196,12 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
         <img src="face.png" alt="" style={{ display: 'block', margin: '0 auto', width: 'min(168px, 24vh)', height: 'auto' }} />
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink)', margin: '6px 0 0' }}>사과사과게임</h1>
         <p style={{ fontSize: 14, color: 'var(--ink-mute)', margin: '6px 0 0' }}>합이 10이 되게 묶어서 따기</p>
+        <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+          <CoinPill />
+          {!Coins.persistent() && <p style={{ fontSize: 13, color: 'var(--ink-mute)', margin: 0 }}>로그인하면 코인이 저장됩니다</p>}
+        </div>
 
-        <div style={{ marginTop: 36, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <button onClick={soloStart} style={{ ...btn, background: 'var(--apple)', color: '#fff' }}>혼자 하기</button>
           {askName && !user && (
             <input autoFocus value={guestName} maxLength={12} placeholder="닉네임 (비우면 자동)"
@@ -176,4 +230,4 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
   );
 }
 
-Object.assign(window, { MainScreen, PrimaryButton });
+Object.assign(window, { MainScreen, PrimaryButton, useCoins, CoinPill, coinStatus, grantCoins, earnCoins, claimDailyCoins, CoinEarned });
