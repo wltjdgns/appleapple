@@ -1,0 +1,49 @@
+/* ==========================================================================
+   사과사과게임 — Design Tokens
+   "Sun-Dried Orchard" — warm cream + ripe red + leaf green
+   ========================================================================== */
+
+:root {
+  /* Palette: Fresh Orchard (LOCKED) ------------------------------------- */
+  --paper:        #F8FBF2;   /* fresh light green paper */
+  --paper-warm:   #EAF2DA;   /* soft lime wash */
+  --paper-dark:   #D6E4B8;   /* shaded grass */
+  --hairline:     #C3D2A4;   /* stem-colored divider */
+  
+  --apple:        #E63946;   /* vibrant crimson apple */
+  --apple-deep:   #A91D29;   /* ruby shadow */
+  --apple-bright: #FF6B6B;   /* coral highlight */
+  
+  --leaf:         #1B4332;   /* forest green */
+  --leaf-light:   #74C69D;   /* mint leaf */
+  
+  --gold:         #F4A261;   /* sunset orange */
+  --honey:        #FFD166;   /* warm yellow */
+  
+  --ink:          #1B2410;   /* deep moss black */
+  --ink-soft:     #3D4C24;   /* muddy leaf */
+  --ink-mute:     #7B8868;   /* sage grey */
+
+  /* Type ---------------------------------------------------------------- */
+  --font-display: "IBM Plex Sans KR", "Pretendard", sans-serif;
+  --font-body:    "IBM Plex Sans KR", "Pretendard", sans-serif;
+  --font-en:      "DM Serif Display", "Hahmlet", Georgia, serif;
+  --font-num:     "IBM Plex Sans KR", "Pretendard", sans-serif;
+  --font-num-weight: 700;
+  --font-mono:    "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Radius -------------------------------------------------------------- */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-full: 999px;
+}
+
+/* Pretendard webfont */
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+}
