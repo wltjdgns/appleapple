@@ -501,7 +501,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
                fontFamily: 'var(--font-num)', fontSize: 16, fontWeight: 700,
                pointerEvents: 'none', whiteSpace: 'nowrap', zIndex: 100
              }}>
-               합 {currentSum}
+               {currentSum}
              </div>
            );
            })()}

@@ -536,7 +536,7 @@ function CoopGame({ roomId, roomData, userId, isHost, config, appleShape, onFini
               fontFamily: 'var(--font-num)', fontSize: compact ? 16 : 20, fontWeight: 700,
               fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 100
             }}>
-              합 {sum}
+              {sum}
             </div>
           );
         })()}
