@@ -216,6 +216,7 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
             <button onClick={onLeaderboard} style={small}>랭킹</button>
             <button onClick={() => setModalOpen(true)} style={small}>의견 보내기</button>
           </div>
+          <button onClick={() => GameHub.open()} style={btn}>다른 게임</button>
         </div>
 
         <p style={{ marginTop: 28, fontSize: 13, color: 'var(--ink-mute)' }}>
