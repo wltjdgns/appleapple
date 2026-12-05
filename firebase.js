@@ -107,6 +107,21 @@ window.saveGameNickname = async (uid, nickname) => {
     } catch(e) { console.error("Failed to save nickname:", e); }
 };
 
+// 내 조합 (users/{uid}.appleStyles) — 다른 필드는 건드리지 않게 merge 로만 쓴다
+window.loadAppleStyles = async (uid) => {
+    const snap = await db.collection('users').doc(uid).get();
+    return AppleStyles.normalize(snap.exists ? snap.data().appleStyles : null);
+};
+
+// 오프라인이면 Firestore 가 쓰기를 붙잡고 끝내지 않으므로 바로 실패시키고, 응답이 늦어도 10초 뒤 실패로 본다
+window.saveAppleStyles = (uid, appleStyles) => {
+    if (!navigator.onLine) return Promise.reject(new Error('offline'));
+    return Promise.race([
+        db.collection('users').doc(uid).set({ appleStyles }, { merge: true }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000))
+    ]);
+};
+
 // 로그인 함수
 window.login = async () => {
     try {

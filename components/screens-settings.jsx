@@ -14,7 +14,7 @@ function SettingField({ label, children, wide }) {
   );
 }
 
-function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, onCustomColorChange, appleShape, onAppleShapeChange, musicEnabled, onMusicToggle, onStart, onBack, breakpoint }) {
+function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, onCustomColorChange, appleShape, onAppleShapeChange, stylePresets, musicEnabled, onMusicToggle, onStart, onBack, breakpoint }) {
   const swatch = (active, color) => ({
     minWidth: 48, minHeight: 48, padding: '0 12px', borderRadius: 12, cursor: 'pointer',
     border: `2px solid ${active ? color : 'var(--hairline)'}`, background: '#fff',
@@ -78,7 +78,8 @@ function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, o
               minHeight: 48, borderRadius: 12, border: '1px solid var(--hairline)', background: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               '--apple': theme === 'custom' ? customColor : (theme === 'warm' ? '#d97757' : '#e8575d'),
-              '--apple-deep': theme === 'custom' ? '#8B0000' : undefined
+              '--apple-deep': theme === 'custom' ? '#8B0000' : undefined,
+              '--apple-text': theme === 'custom' ? AppleStyles.textOn(customColor) : undefined
             }}>
               <AppleCell n={1} size={32} shape={appleShape} />
               <AppleCell n={5} size={32} shape={appleShape} />
@@ -110,6 +111,10 @@ function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, o
                 <span style={{ fontSize: 15, fontWeight: theme === 'custom' ? 600 : 400, color: 'var(--ink)', whiteSpace: 'nowrap' }}>사용자 지정</span>
               </div>
             </div>
+          </div>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <AppleStyleSlots {...stylePresets} />
           </div>
 
           <button role="switch" aria-checked={!!musicEnabled} onClick={() => onMusicToggle()} style={{

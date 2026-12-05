@@ -46,6 +46,63 @@ function App() {
 
   const breakpoint = useBreakpoint();
 
+  // 내 조합: Google 로그인 사용자만. 게스트·로그아웃은 빈 슬롯.
+  const memberUid = user && !isGuest ? user.uid : null;
+  const memberUidRef = useRef(null);
+  const [appleStyles, setAppleStyles] = useState(() => AppleStyles.normalize(null));
+  const currentStyle = { shape: appleShape, color: theme === 'custom' ? customColor : PALETTES[theme]['--apple'] };
+  const activeIndex = AppleStyles.samePreset(appleStyles.slots[appleStyles.active], currentStyle) ? appleStyles.active : null;
+
+  const applyStyle = (p) => {
+    setAppleShape(p.shape);
+    const named = Object.keys(PALETTES).find(k => k !== 'custom' && PALETTES[k]['--apple'] === p.color);
+    if (named) {
+      setTheme(named);
+    } else {
+      setTheme('custom');
+      setCustomColor(p.color);
+    }
+  };
+
+  useEffect(() => {
+    if (!memberUid) {
+      if (memberUidRef.current) {
+        setAppleShape('round');
+        setTheme('original');
+        setCustomColor('#ff3333');
+      }
+      memberUidRef.current = null;
+      setAppleStyles(AppleStyles.normalize(null));
+      return;
+    }
+    memberUidRef.current = memberUid;
+    window.loadAppleStyles(memberUid).then((loaded) => {
+      if (memberUidRef.current !== memberUid) return;
+      setAppleStyles(loaded);
+      if (loaded.active !== null) applyStyle(loaded.slots[loaded.active]);
+    }).catch((e) => console.warn('내 조합 불러오기 실패:', e.code || e.message));
+  }, [memberUid]);
+
+  const saveStyles = async (next) => {
+    const uid = memberUid;
+    await window.saveAppleStyles(uid, next);
+    if (memberUidRef.current === uid) setAppleStyles(next);
+  };
+  const shownStyles = { ...appleStyles, active: activeIndex };
+  const stylePresets = {
+    styles: appleStyles,
+    enabled: !!memberUid,
+    activeIndex,
+    onApply: (i) => {
+      const next = { ...appleStyles, active: i };
+      applyStyle(appleStyles.slots[i]);
+      setAppleStyles(next);
+      window.saveAppleStyles(memberUid, next).catch((e) => console.warn('내 조합 저장 실패:', e.code || e.message));
+    },
+    onSave: (i) => saveStyles(AppleStyles.setSlot(shownStyles, i, currentStyle)),
+    onClear: (i) => saveStyles(AppleStyles.clearSlot(shownStyles, i))
+  };
+
   // 히스토리에 쌓는 화면 전환 (뒤로가기로 돌아올 수 있음)
   const navigateTo = (nextScreen) => {
     window.history.pushState({ screen: nextScreen }, '');
@@ -85,6 +142,7 @@ function App() {
     for (const [k, v] of Object.entries(vars)) {
       document.documentElement.style.setProperty(k, v);
     }
+    document.documentElement.style.setProperty('--apple-text', activeTheme === 'custom' ? AppleStyles.textOn(customColor) : '#fff');
     if (activeTheme === 'custom') {
       document.documentElement.style.setProperty('--apple', customColor);
       document.documentElement.style.setProperty('--apple-deep', '#8B0000');
@@ -285,6 +343,7 @@ function App() {
             onCustomColorChange={(val) => setCustomColor(val)}
             appleShape={appleShape}
             onAppleShapeChange={(val) => setAppleShape(val)}
+            stylePresets={stylePresets}
             musicEnabled={musicEnabled}
             onMusicToggle={() => setMusicEnabled(!musicEnabled)}
             onStart={startGame}
@@ -303,6 +362,7 @@ function App() {
             onCustomColorChange={(val) => setCustomColor(val)}
             appleShape={appleShape}
             onAppleShapeChange={(val) => setAppleShape(val)}
+            stylePresets={stylePresets}
             musicEnabled={musicEnabled}
             onMusicToggle={() => setMusicEnabled(!musicEnabled)}
             onQuit={() => replaceScreenTo('main')}

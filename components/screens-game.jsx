@@ -90,7 +90,7 @@ function GameGrid({ board, cellSize, selection, appleShape, transposed }) {
 }
 
 function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCustomColorChange,
-  appleShape, onAppleShapeChange, onQuit, onFinish, onRestart, musicEnabled, onMusicToggle,
+  appleShape, onAppleShapeChange, stylePresets, onQuit, onFinish, onRestart, musicEnabled, onMusicToggle,
   multiState, breakpoint }) {
   const { isMobile, isTablet, isShortScreen, isUltrawide } = breakpoint || {};
   const [board, setBoard] = React.useState([]);
@@ -362,7 +362,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
         <div data-nodrag style={{
           position: 'absolute', top: 90, right: 32, background: 'var(--paper-warm)', padding: 20, 
           borderRadius: 16, border: '1px solid var(--hairline)', boxShadow: '0 10px 30px rgba(0,0,0,0.12)', 
-          zIndex: 1000, display: 'flex', flexDirection: 'column', gap: 20, minWidth: 260,
+          zIndex: 1000, display: 'flex', flexDirection: 'column', gap: 20, width: 'min(296px, calc(100% - 40px))', boxSizing: 'border-box',
           maxHeight: 'calc(100% - 100px)', overflowY: 'auto'
         }}>
           
@@ -452,6 +452,8 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
               </div>
             </div>
           </div>
+
+          <AppleStyleSlots {...stylePresets} />
 
           <button onClick={() => setStyleModalOpen(false)} style={{
             marginTop: 4, padding: '12px', background: 'var(--ink)', color: '#fff', 

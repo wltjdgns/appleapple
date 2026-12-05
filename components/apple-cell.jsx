@@ -23,7 +23,7 @@ function AppleCell({ n = 1, size = 44, shape = "round", selected = false, ghost 
                 fill="var(--leaf, #2D6A4F)" />
         )}
         <text x={s/2} y={s/2 + s*0.02} textAnchor="middle" dominantBaseline="middle"
-              fontFamily="var(--font-num)" fontSize={fontSize} fill={ghost ? "#B8A98A" : "#fff"}
+              fontFamily="var(--font-num)" fontSize={fontSize} fill={ghost ? "#B8A98A" : "var(--apple-text, #fff)"}
               {...numProps} style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>{n}</text>
       </svg>
     );
@@ -52,7 +52,7 @@ function AppleCell({ n = 1, size = 44, shape = "round", selected = false, ghost 
           fill={ghost ? "#E0D2B0" : "var(--apple, #D62828)"} />
         <text x={s*0.50} y={s*0.60} textAnchor="middle" dominantBaseline="middle"
               fontFamily="var(--font-num)" fontSize={fontSize}
-              fill={ghost ? "#A89875" : "#fff"}
+              fill={ghost ? "#A89875" : "var(--apple-text, #fff)"}
               {...numProps} style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>{n}</text>
       </svg>
     );
@@ -91,7 +91,7 @@ function AppleCell({ n = 1, size = 44, shape = "round", selected = false, ghost 
           fill={`url(#apple-grad-${n})`} filter={`url(#shadow-${n})`} />
         <text x={s*0.50} y={s*0.60} textAnchor="middle" dominantBaseline="middle"
               fontFamily="var(--font-num)" fontSize={fontSize}
-              fill={ghost ? "#A89875" : "#fff"}
+              fill={ghost ? "#A89875" : "var(--apple-text, #fff)"}
               {...numProps} style={{ fontWeight: 800, letterSpacing: '-0.02em', textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>{n}</text>
       </svg>
     );
@@ -105,7 +105,7 @@ function AppleCell({ n = 1, size = 44, shape = "round", selected = false, ghost 
       <circle cx={s/2} cy={s*0.53} r={s*0.44} fill={ghost ? "#E0D2B0" : "var(--apple, #e8575d)"} />
       <text x={s/2} y={s*0.55} textAnchor="middle" dominantBaseline="middle"
             fontFamily='"Pretendard Variable", Pretendard, var(--font-num)' fontSize={Math.round(s * 0.56)}
-            fill={ghost ? "#A89875" : "#fff"}
+            fill={ghost ? "#A89875" : "var(--apple-text, #fff)"}
             {...(ghost ? {} : { stroke: 'var(--apple-deep, #8f2428)', strokeWidth: Math.max(1.2, s * 0.025), strokeLinejoin: 'round', paintOrder: 'stroke' })}
             style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{n}</text>
     </svg>
