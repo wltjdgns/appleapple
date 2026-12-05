@@ -460,11 +460,11 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
         </div>
       )}
 
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto', position: 'relative', touchAction: 'none',
+      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'visible', minHeight: 0, minWidth: 0, position: 'relative', touchAction: 'none',
         marginRight: multiState && chatVisible && !isMobile ? 280 : 0 }}>
         <div
           ref={containerRef}
-          style={{ position: 'relative', touchAction: 'none', overflow: 'hidden' }}
+          style={{ position: 'relative', touchAction: 'none', overflow: 'visible' }}
         >
            {board.length > 0 && <GameGrid board={board} cellSize={appleSize} selection={selection} appleShape={appleShape} transposed={transposed} />}
 
