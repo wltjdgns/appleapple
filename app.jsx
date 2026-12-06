@@ -1,24 +1,10 @@
 const { useState, useEffect, useRef } = React;
 
+// 사과 색 설정이 바꾸는 변수만 둔다. 바탕·글자 색은 tokens.css 의 밝은/어두운 화면이 정한다.
 const PALETTES = {
-  original: {
-    '--paper': '#F8FBF2', '--paper-warm': '#EAF2DA', '--paper-dark': '#D6E4B8', '--hairline': '#C3D2A4',
-    '--apple': '#e8575d', '--apple-deep': '#8f2428', '--apple-bright': '#FF6B6B',
-    '--leaf': '#1B4332', '--leaf-light': '#74C69D', '--gold': '#F4A261', '--honey': '#FFD166',
-    '--ink': '#1B2410', '--ink-soft': '#3D4C24', '--ink-mute': '#7B8868'
-  },
-  warm: {
-    '--paper': '#F8FBF2', '--paper-warm': '#EAF2DA', '--paper-dark': '#D6E4B8', '--hairline': '#C3D2A4',
-    '--apple': '#d97757', '--apple-deep': '#8a3d24', '--apple-bright': '#FF6B6B',
-    '--leaf': '#1B4332', '--leaf-light': '#74C69D', '--gold': '#F4A261', '--honey': '#FFD166',
-    '--ink': '#1B2410', '--ink-soft': '#3D4C24', '--ink-mute': '#7B8868'
-  },
-  custom: {
-    '--paper': '#F8FBF2', '--paper-warm': '#EAF2DA', '--paper-dark': '#D6E4B8', '--hairline': '#C3D2A4',
-    '--apple': '#ff3333', '--apple-deep': '#A91D29', '--apple-bright': '#FF6B6B',
-    '--leaf': '#1B4332', '--leaf-light': '#74C69D', '--gold': '#F4A261', '--honey': '#FFD166',
-    '--ink': '#1B2410', '--ink-soft': '#3D4C24', '--ink-mute': '#7B8868'
-  }
+  original: { '--apple': '#e8575d', '--apple-deep': '#8f2428', '--apple-bright': '#FF6B6B' },
+  warm: { '--apple': '#d97757', '--apple-deep': '#8a3d24', '--apple-bright': '#FF6B6B' },
+  custom: { '--apple': '#ff3333', '--apple-deep': '#A91D29', '--apple-bright': '#FF6B6B' }
 };
 
 function App() {

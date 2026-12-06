@@ -224,7 +224,7 @@ function RecordsScreen({ records, appleShape, onMain, breakpoint }) {
       </div>
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
         <div style={{ fontSize: 12, color: 'var(--ink-mute)' }}>평균</div>
-        <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--leaf)', fontVariantNumeric: 'tabular-nums' }}>{avg.toFixed(1)}</div>
+        <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--leaf-text)', fontVariantNumeric: 'tabular-nums' }}>{avg.toFixed(1)}</div>
       </div>
     </div>
   );
@@ -327,7 +327,7 @@ function LeaderboardScreen({ leaderboard, onMain, onRefresh, filters, onFilterCh
   const { isMobile } = breakpoint || {};
   const sel = {
     width: '100%', minWidth: 0, minHeight: 44, padding: '0 10px', borderRadius: 12, border: '1px solid var(--hairline)',
-    background: '#fff', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: 16, boxSizing: 'border-box'
+    background: 'var(--surface)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: 16, boxSizing: 'border-box'
   };
   return (
     <div style={RS_PAGE}>
@@ -352,7 +352,7 @@ function LeaderboardScreen({ leaderboard, onMain, onRefresh, filters, onFilterCh
             <option value="playCount">판수 순</option>
           </select>
           <button onClick={onRefresh} style={{
-            minHeight: 44, padding: '0 16px', background: 'var(--apple)', color: '#fff', border: 'none', borderRadius: 12,
+            minHeight: 44, padding: '0 16px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 12,
             fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 600, cursor: 'pointer', gridColumn: isMobile ? '1 / -1' : undefined
           }}>조회</button>
         </div>

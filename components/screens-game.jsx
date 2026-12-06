@@ -63,7 +63,7 @@ function GameGrid({ board, cellSize, selection, appleShape, transposed }) {
       gridTemplateRows: `repeat(${rows}, ${cellSize}px)`,
       gap: GAP,
       padding: 4,
-      background: '#fbfdf7',
+      background: 'var(--board)',
       borderRadius: 12,
     }}>
       {board.map((row, r) => row.map((apple, c) => {
@@ -515,7 +515,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
           <AppleStyleSlots {...stylePresets} />
 
           <button onClick={() => setStyleModalOpen(false)} style={{
-            marginTop: 4, padding: '12px', background: 'var(--ink)', color: '#fff', 
+            marginTop: 4, padding: '12px', background: 'var(--ink)', color: 'var(--paper)', 
             borderRadius: 12, border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 15
           }}>닫기</button>
         </div>
@@ -537,8 +537,8 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
                top: Math.min(dragStart.y, dragEnd.y),
                width: Math.abs(dragEnd.x - dragStart.x),
                height: Math.abs(dragEnd.y - dragStart.y),
-               border: '2px solid #2f6fdb',
-               background: 'rgba(47,111,219,0.10)',
+               border: '2px solid var(--select)',
+               background: 'var(--select-fill)',
                borderRadius: 8,
                pointerEvents: 'none'
              }} />
@@ -556,8 +556,8 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
                left: tipLeft,
                top: tipTop,
                padding: '4px 10px',
-               background: (config.clearType === 'original' ? currentSum === 10 : (currentSum % 10 === 0 && currentSum <= 50)) ? '#2f6fdb' : 'var(--ink)',
-               color: '#fff',
+               background: (config.clearType === 'original' ? currentSum === 10 : (currentSum % 10 === 0 && currentSum <= 50)) ? 'var(--select)' : 'var(--ink)',
+               color: 'var(--paper)',
                borderRadius: 8,
                fontFamily: 'var(--font-num)', fontSize: 16, fontWeight: 700,
                pointerEvents: 'none', whiteSpace: 'nowrap', zIndex: 100
@@ -572,7 +572,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
                position: 'absolute', left: t.x, top: t.y, pointerEvents: 'none',
                animation: 'floatUp 0.8s ease-out forwards',
                fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 24,
-               color: 'var(--apple)', textShadow: '2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff',
+               color: 'var(--apple)', textShadow: '2px 2px 0 var(--paper), -2px -2px 0 var(--paper), 2px -2px 0 var(--paper), -2px 2px 0 var(--paper)',
                zIndex: 200
              }}>
                {t.text}
@@ -628,7 +628,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
            padding: (isMobile || isShortScreen) ? '8px 14px' : isTablet ? '11px 18px' : '14px 24px', background: 'var(--paper-warm)', color: 'var(--ink)', border: '1px solid var(--hairline)', borderRadius: 16,
            cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: (isMobile || isShortScreen) ? 13 : 16
         }}>나가기</button>
-        {helpError && <div data-help-error style={{ flexBasis: '100%', textAlign: 'center', fontSize: 13, color: 'var(--apple-deep)' }}>{helpError}</div>}
+        {helpError && <div data-help-error style={{ flexBasis: '100%', textAlign: 'center', fontSize: 13, color: 'var(--danger-text)' }}>{helpError}</div>}
       </div>
 
       {/* Restart Confirmation Modal */}
@@ -639,7 +639,7 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
           backdropFilter: 'blur(4px)'
         }}>
           <div style={{
-            background: 'var(--paper-warm)', borderRadius: 20, padding: 32, maxWidth: 340, width: '90%',
+            background: 'var(--paper-warm)', border: '1px solid var(--hairline)', borderRadius: 20, padding: 32, maxWidth: 340, width: '90%',
             boxShadow: '0 20px 40px rgba(0,0,0,0.12)',
             display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center'
           }}>

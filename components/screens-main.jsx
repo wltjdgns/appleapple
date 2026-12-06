@@ -86,7 +86,7 @@ function FeedbackModal({ isOpen, onClose, type }) {
             disabled={isSending}
             style={{
               flex: 1, padding: '14px', borderRadius: 12, border: 'none',
-              background: 'var(--apple)', color: '#fff', cursor: 'pointer', fontWeight: 600,
+              background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontWeight: 600,
               opacity: isSending ? 0.7 : 1
             }}
           >{isSending ? '전송 중...' : '전송하기'}</button>
@@ -98,7 +98,7 @@ function FeedbackModal({ isOpen, onClose, type }) {
 
 function PrimaryButton({ children, variant = "primary", disabled = false, icon = null, onClick }) {
   const styles = {
-    primary: { bg: 'var(--apple)', color: '#fff', border: 'transparent' },
+    primary: { bg: 'var(--accent)', color: '#fff', border: 'transparent' },
     secondary: { bg: 'var(--paper)', color: 'var(--ink)', border: 'var(--hairline)' },
     ghost: { bg: 'transparent', color: 'var(--ink-soft)', border: 'var(--hairline)' },
     dark: { bg: 'var(--ink)', color: 'var(--paper)', border: 'transparent' },
@@ -161,7 +161,7 @@ function CoinEarned({ earned }) {
   return (
     <div data-earned style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
       {earned.lines.map(([label, n]) => <div key={label} style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink-soft)' }}>{label} +{n}</div>)}
-      {earned.error && <div style={{ fontSize: 14, color: 'var(--apple-deep)' }}>코인을 저장하지 못했습니다.</div>}
+      {earned.error && <div style={{ fontSize: 14, color: 'var(--danger-text)' }}>코인을 저장하지 못했습니다.</div>}
       <CoinPill />
     </div>
   );
@@ -193,7 +193,7 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
     <div style={{ width: '100%', minHeight: '100%', background: 'var(--paper-warm)', fontFamily: 'var(--font-body)',
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
       <div style={{ width: 'min(340px, 88vw)', textAlign: 'center' }}>
-        <img src="face.png" alt="" style={{ display: 'block', margin: '0 auto', width: 'min(168px, 24vh)', height: 'auto' }} />
+        <img src="face.png?v=2" alt="" style={{ display: 'block', margin: '0 auto', width: 'min(168px, 24vh)', height: 'auto' }} />
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink)', margin: '6px 0 0' }}>사과사과게임</h1>
         <p style={{ fontSize: 14, color: 'var(--ink-mute)', margin: '6px 0 0' }}>합이 10이 되게 묶어서 따기</p>
         <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -202,13 +202,13 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
         </div>
 
         <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <button onClick={soloStart} style={{ ...btn, background: 'var(--apple)', color: '#fff' }}>혼자 하기</button>
+          <button onClick={soloStart} style={{ ...btn, background: 'var(--accent)', color: '#fff' }}>혼자 하기</button>
           {askName && !user && (
             <input autoFocus value={guestName} maxLength={12} placeholder="닉네임 (비우면 자동)"
               onChange={(e) => setGuestName(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') multiStart(); }}
               style={{ padding: 14, borderRadius: 12, border: '1px solid var(--hairline)', fontSize: 16,
-                fontFamily: 'inherit', textAlign: 'center', background: '#fff' }} />
+                fontFamily: 'inherit', textAlign: 'center', background: 'var(--surface)' }} />
           )}
           <button onClick={multiStart} style={btn}>{askName && !user ? '이 닉네임으로 같이 하기' : '같이 하기'}</button>
           <div style={{ display: 'flex', gap: 10 }}>

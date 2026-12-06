@@ -47,7 +47,7 @@ function AppleStyleSlots({ styles, enabled = false, activeIndex = null, onApply,
               disabled={off || !p}
               onClick={() => { if (!busyRef.current && activeIndex !== i) onApply(i); }}
               style={{
-                minHeight: 56, borderRadius: 12, background: '#fff', padding: 4,
+                minHeight: 56, borderRadius: 12, background: 'var(--surface)', padding: 4,
                 border: `2px solid ${activeIndex === i ? 'var(--ink)' : 'var(--hairline)'}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 cursor: off || !p ? 'default' : 'pointer', color: 'var(--ink-mute)', fontSize: 13
@@ -64,7 +64,7 @@ function AppleStyleSlots({ styles, enabled = false, activeIndex = null, onApply,
         ))}
       </div>
       {!enabled && <div style={{ fontSize: 13, color: 'var(--ink-mute)', lineHeight: 1.4 }}>로그인하면 내 조합 3개를 저장할 수 있습니다.</div>}
-      {enabled && msg && <div role="status" style={{ fontSize: 13, color: msg === APPLE_SLOT_FAIL ? 'var(--apple-deep)' : 'var(--leaf)', lineHeight: 1.4 }}>{msg}</div>}
+      {enabled && msg && <div role="status" style={{ fontSize: 13, color: msg === APPLE_SLOT_FAIL ? 'var(--danger-text)' : 'var(--leaf-text)', lineHeight: 1.4 }}>{msg}</div>}
     </div>
   );
 }

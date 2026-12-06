@@ -4,7 +4,9 @@
    ========================================================================== */
 
 :root {
-  /* Palette: Fresh Orchard (LOCKED) ------------------------------------- */
+  color-scheme: light;
+
+  /* Palette: Fresh Orchard (LOCKED) — 밝은 화면 ---------------------------- */
   --paper:        #F8FBF2;   /* fresh light green paper */
   --paper-warm:   #EAF2DA;   /* soft lime wash */
   --paper-dark:   #D6E4B8;   /* shaded grass */
@@ -22,8 +24,30 @@
   
   --ink:          #1B2410;   /* deep moss black */
   --ink-soft:     #3D4C24;   /* muddy leaf */
-  --ink-mute:     #7B8868;   /* sage grey */
+  --ink-mute:     #626F4F;   /* sage grey (작은 글자 대비 4.5:1 이상) */
   --coin:         #E8B23A;   /* coin gold */
+
+  /* 화면 역할 색 (사과 색 설정과 무관) ------------------------------------ */
+  --accent:       #D63A44;   /* 흰 글자를 올리는 주 버튼 (사과 색 설정과 무관) */
+  --surface:      #FFFFFF;   /* 입력칸, 카드, 보조 버튼 */
+  --board:        #FBFDF7;   /* 사과 판 바탕 */
+  --select:       #2F6FDB;   /* 드래그 선택 상자, 고른 사과 테두리, 합 10 표시 */
+  --select-fill:  rgba(47,111,219,0.10);
+  --leaf-text:    #1B4332;   /* 초록 글자·테두리 */
+  --danger-text:  #8F2428;   /* 오류 문구 */
+  --danger:       #CC0000;   /* 나가기·강퇴 버튼 글자 */
+  --danger-bg:    #FFF0F0;
+  --danger-line:  #FFCCCC;
+  --ok-text:      #2E7D32;   /* 준비 완료 */
+  --ok-bg:        #E8F5E9;
+  --ok-line:      #A5D6A7;
+  --wait-text:    #B84A00;   /* 준비 중 */
+  --wait-bg:      #FFF3E0;
+  --coop-host:      #1B4332; /* 협력 P1 */
+  --coop-guest:     #1565C0; /* 협력 P2 */
+  --coop-host-fill: rgba(27,100,50,0.38);
+  --coop-guest-fill: rgba(25,118,210,0.38);
+  --coop-both-fill: rgba(128,0,128,0.38);
 
   /* Type ---------------------------------------------------------------- */
   --font-display: "IBM Plex Sans KR", "Pretendard", sans-serif;
@@ -53,6 +77,51 @@
   --hub-button-text: var(--ink);
   --hub-radius:      var(--r-md);
   --hub-font:        var(--font-body);
+}
+
+/* 어두운 화면: 밤의 과수원 — 짙은 숲 초록 바탕, 사과 빨강과 잎 초록은 그대로 */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper:        #18261D;   /* 카드, 게임 화면 */
+  --paper-warm:   #101A14;   /* 화면 배경 */
+  --paper-dark:   #263A2D;
+  --hairline:     #3A5443;
+
+  --leaf:         #2D6A4F;   /* 흰 글자를 올리는 버튼 바탕 */
+  --leaf-light:   #74C69D;
+  --gold:         #F4A261;
+  --honey:        #FFD166;
+
+  --ink:          #EEF4E2;
+  --ink-soft:     #C9D6B4;
+  --ink-mute:     #98A98A;
+  --coin:         #E8B23A;
+
+  --accent:       #D63A44;
+  --surface:      #1F3026;
+  --board:        #142119;
+  --select:       #6FA3FF;
+  --select-fill:  rgba(111,163,255,0.16);
+  --leaf-text:    #8FD6AE;
+  --danger-text:  #FF9A94;
+  --danger:       #FF9A94;
+  --danger-bg:    #3A1C1C;
+  --danger-line:  #7A3434;
+  --ok-text:      #93E0A6;
+  --ok-bg:        #1C3A25;
+  --ok-line:      #2F6B40;
+  --wait-text:    #FFBE7A;
+  --wait-bg:      #3A2A15;
+  --coop-host:      #2D7A55;
+  --coop-guest:     #2A6FC9;
+  --coop-host-fill: rgba(90,210,140,0.40);
+  --coop-guest-fill: rgba(100,165,255,0.44);
+  --coop-both-fill: rgba(205,125,245,0.50);
+
+  --hub-backdrop:    color-mix(in srgb, #000 55%, transparent);
+  --hub-accent:      #F28B8B;
+  --hub-accent-text: var(--paper-warm);
 }
 
 /* Pretendard webfont */

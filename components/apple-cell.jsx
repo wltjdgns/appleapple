@@ -9,7 +9,7 @@ function AppleCell({ n = 1, size = 44, shape = "round", selected = false, ghost 
   const numProps = ghost ? {} : { stroke: 'var(--apple-deep, #8f2428)', strokeWidth: s * 0.045, strokeLinejoin: 'round', paintOrder: 'stroke' };
   const ring = selected ? (
     <circle cx={s / 2} cy={s / 2 + s * 0.05} r={s * 0.46} fill="none"
-            stroke="#2f6fdb" strokeWidth={s * 0.05} />
+            stroke="var(--select)" strokeWidth={s * 0.05} />
   ) : null;
 
   if (shape === "square") {

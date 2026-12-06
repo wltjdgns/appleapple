@@ -2,7 +2,7 @@
 
 const SETTINGS_FIELD = {
   width: '100%', minWidth: 0, minHeight: 48, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--hairline)',
-  background: '#fff', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: 16, boxSizing: 'border-box'
+  background: 'var(--surface)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: 16, boxSizing: 'border-box'
 };
 
 function SettingField({ label, children, wide }) {
@@ -17,7 +17,7 @@ function SettingField({ label, children, wide }) {
 function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, onCustomColorChange, appleShape, onAppleShapeChange, stylePresets, musicEnabled, onMusicToggle, onStart, onBack, breakpoint }) {
   const swatch = (active, color) => ({
     minWidth: 48, minHeight: 48, padding: '0 12px', borderRadius: 12, cursor: 'pointer',
-    border: `2px solid ${active ? color : 'var(--hairline)'}`, background: '#fff',
+    border: `2px solid ${active ? color : 'var(--hairline)'}`, background: 'var(--surface)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxSizing: 'border-box'
   });
   const dot = (bg) => ({ width: 24, height: 24, borderRadius: '50%', background: bg, flexShrink: 0 });
@@ -75,7 +75,7 @@ function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, o
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
             <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-soft)' }}>미리보기</span>
             <div style={{
-              minHeight: 48, borderRadius: 12, border: '1px solid var(--hairline)', background: '#fff',
+              minHeight: 48, borderRadius: 12, border: '1px solid var(--hairline)', background: 'var(--surface)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               '--apple': theme === 'custom' ? customColor : (theme === 'warm' ? '#d97757' : '#e8575d'),
               '--apple-deep': theme === 'custom' ? '#8B0000' : undefined,
@@ -119,7 +119,7 @@ function SettingsScreen({ config, onChange, theme, onThemeChange, customColor, o
 
           <button role="switch" aria-checked={!!musicEnabled} onClick={() => onMusicToggle()} style={{
             gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-            minHeight: 48, padding: '0 14px', borderRadius: 12, border: '1px solid var(--hairline)', background: '#fff',
+            minHeight: 48, padding: '0 14px', borderRadius: 12, border: '1px solid var(--hairline)', background: 'var(--surface)',
             fontFamily: 'var(--font-body)', fontSize: 16, color: 'var(--ink)', cursor: 'pointer'
           }}>
             <span>배경 음악</span>

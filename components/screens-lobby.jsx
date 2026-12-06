@@ -311,7 +311,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
     width: '100%', minWidth: 0, padding: '13px 14px',
     borderRadius: 12, border: '1px solid var(--hairline)',
     fontFamily: 'var(--font-body)', fontSize: 16,
-    background: '#fff', color: 'var(--ink)',
+    background: 'var(--surface)', color: 'var(--ink)',
     outline: 'none', boxSizing: 'border-box'
   };
 
@@ -331,8 +331,8 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
 
   const errorBox = (fontSize = 14) => (
     <div style={{
-      padding: '12px 14px', background: '#fff0f0', borderRadius: 10,
-      border: '1px solid #ffcccc', color: '#cc0000', fontSize
+      padding: '12px 14px', background: 'var(--danger-bg)', borderRadius: 10,
+      border: '1px solid var(--danger-line)', color: 'var(--danger)', fontSize
     }}>{error}</div>
   );
 
@@ -343,8 +343,8 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
         {options.map(({ key, text, on, pick }) => (
           <button key={key} onClick={pick} style={{
             ...segmentBase,
-            background: on ? 'var(--ink)' : '#fff',
-            color: on ? '#fff' : 'var(--ink)',
+            background: on ? 'var(--ink)' : 'var(--surface)',
+            color: on ? 'var(--paper)' : 'var(--ink)',
             borderColor: on ? 'var(--ink)' : 'var(--hairline)'
           }}>{text}</button>
         ))}
@@ -498,7 +498,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                 if (browseUnsubRef.current) browseUnsubRef.current();
                 browseUnsubRef.current = window.listenRooms(setAllRooms);
               }}
-              style={{ minHeight: 40, background: '#fff', border: '1px solid var(--hairline)', borderRadius: 10, padding: '0 14px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: 'var(--ink-soft)' }}
+              style={{ minHeight: 40, background: 'var(--surface)', border: '1px solid var(--hairline)', borderRadius: 10, padding: '0 14px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: 'var(--ink-soft)' }}
             >새로고침</button>
           </div>
 
@@ -514,7 +514,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                 <div key={room.roomId} style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   padding: '14px 16px', borderRadius: 12,
-                  background: '#fff', border: '1px solid var(--hairline)',
+                  background: 'var(--surface)', border: '1px solid var(--hairline)',
                   gap: 12
                 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -554,7 +554,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                     disabled={loading || room.playerCount >= 10}
                     style={{
                       minHeight: 44, padding: '0 18px', borderRadius: 10, border: 'none',
-                      background: room.playerCount >= 10 ? 'var(--hairline)' : 'var(--apple)',
+                      background: room.playerCount >= 10 ? 'var(--hairline)' : 'var(--accent)',
                       color: '#fff', fontFamily: 'inherit', fontWeight: 600, fontSize: 14,
                       cursor: room.playerCount >= 10 ? 'default' : 'pointer',
                       flexShrink: 0
@@ -605,13 +605,13 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                   disabled={loading || !passwordInput.trim()}
                   style={{
                     flex: 1, minHeight: 48, borderRadius: 12, border: 'none',
-                    background: passwordInput.trim() ? 'var(--apple)' : 'var(--hairline)',
+                    background: passwordInput.trim() ? 'var(--accent)' : 'var(--hairline)',
                     color: '#fff', fontFamily: 'inherit', fontWeight: 600, fontSize: 15, cursor: passwordInput.trim() ? 'pointer' : 'default'
                   }}
                 >{loading ? '입장 중...' : '입장'}</button>
                 <button
                   onClick={() => { setPasswordPrompt(null); setPasswordInput(''); setError(''); }}
-                  style={{ flex: 1, minHeight: 48, borderRadius: 12, border: '1px solid var(--hairline)', background: '#fff', fontFamily: 'inherit', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--ink-soft)' }}
+                  style={{ flex: 1, minHeight: 48, borderRadius: 12, border: '1px solid var(--hairline)', background: 'var(--surface)', fontFamily: 'inherit', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--ink-soft)' }}
                 >취소</button>
               </div>
             </div>
@@ -697,7 +697,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
 
         {/* 방 코드 */}
         <div style={{
-          background: '#fff', borderRadius: 12,
+          background: 'var(--surface)', borderRadius: 12,
           border: '1px solid var(--hairline)', padding: '14px 16px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12
         }}>
@@ -728,7 +728,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
               <div key={uid} style={{
                 display: 'flex', alignItems: 'center', gap: 8,
                 minHeight: 52, padding: '6px 8px 6px 14px', borderRadius: 12, boxSizing: 'border-box',
-                background: uid === userId ? 'var(--paper-warm)' : '#fff',
+                background: uid === userId ? 'var(--paper-warm)' : 'var(--surface)',
                 border: '1px solid var(--hairline)'
               }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -749,8 +749,8 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                 {uid !== hostId && (
                   <span style={{
                     ...smallBadge,
-                    background: p.ready ? '#e8f5e9' : '#fff3e0',
-                    color: p.ready ? '#2e7d32' : '#e65100'
+                    background: p.ready ? 'var(--ok-bg)' : 'var(--wait-bg)',
+                    color: p.ready ? 'var(--ok-text)' : 'var(--wait-text)'
                   }}>
                     {p.ready ? '레디' : '대기 중'}
                   </span>
@@ -763,8 +763,8 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
                     onClick={() => handleKick(uid)}
                     title="강퇴"
                     style={{
-                      minHeight: 36, padding: '0 10px', borderRadius: 8, border: '1px solid #ffcccc',
-                      background: '#fff0f0', color: '#cc0000', flexShrink: 0,
+                      minHeight: 36, padding: '0 10px', borderRadius: 8, border: '1px solid var(--danger-line)',
+                      background: 'var(--danger-bg)', color: 'var(--danger)', flexShrink: 0,
                       fontFamily: 'inherit', fontWeight: 600, fontSize: 12, cursor: 'pointer'
                     }}
                   >강퇴</button>
@@ -789,10 +789,10 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
             onClick={handleReadyToggle}
             style={{
               minHeight: 48, padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
-              background: myReady ? '#e8f5e9' : 'var(--apple)',
-              color: myReady ? '#2e7d32' : '#fff',
+              background: myReady ? 'var(--ok-bg)' : 'var(--accent)',
+              color: myReady ? 'var(--ok-text)' : '#fff',
               fontFamily: 'inherit', fontWeight: 600, fontSize: 16, width: '100%',
-              border: myReady ? '1px solid #a5d6a7' : '1px solid transparent',
+              border: myReady ? '1px solid var(--ok-line)' : '1px solid transparent',
               transition: 'background 0.15s'
             }}
           >
@@ -828,7 +828,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
               )}
               <div style={{
                 maxWidth: '85%', padding: '8px 12px', borderRadius: 14,
-                background: isMe ? 'var(--leaf)' : '#fff',
+                background: isMe ? 'var(--leaf)' : 'var(--surface)',
                 color: isMe ? '#fff' : 'var(--ink)',
                 fontSize: 14, lineHeight: 1.4, overflowWrap: 'anywhere',
                 border: isMe ? 'none' : '1px solid var(--hairline)',

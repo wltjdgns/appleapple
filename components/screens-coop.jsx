@@ -2,10 +2,11 @@
 // step: 'setup' | 'waiting' | 'playing' | 'result'
 
 const COOP_COLORS = {
-  host: 'rgba(27,100,50,0.38)',
-  guest: 'rgba(25,118,210,0.38)',
-  hostBorder: '#1B4332',
-  guestBorder: '#1565C0',
+  host: 'var(--coop-host-fill)',
+  guest: 'var(--coop-guest-fill)',
+  both: 'var(--coop-both-fill)',
+  hostBorder: 'var(--coop-host)',
+  guestBorder: 'var(--coop-guest)',
 };
 
 // ─── 게임 밖 화면 공용 스타일 ───────────────────────────────────────────────
@@ -23,7 +24,7 @@ const coopUI = {
   btn: {
     display: 'block', width: '100%', minHeight: 48, padding: 14, borderRadius: 12, border: 'none',
     fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 600, cursor: 'pointer',
-    background: 'var(--apple)', color: '#fff'
+    background: 'var(--accent)', color: '#fff'
   },
   link: {
     alignSelf: 'center', minHeight: 44, padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer',
@@ -83,7 +84,7 @@ function CoopGrid({ board, cellSize, mySelection, otherSelection, isHost, appleS
         const isMine  = inSel(mySelection, r, c);
         const isOther = inSel(otherSelection, r, c);
         const bg = isMine && isOther
-          ? 'rgba(128,0,128,0.38)'  // 겹침 → 보라
+          ? COOP_COLORS.both  // 겹침 → 보라
           : isMine   ? myColor
           : isOther  ? otherColor
           : 'transparent';
@@ -533,7 +534,7 @@ function CoopGame({ roomId, roomData, userId, isHost, config, appleShape, onFini
             <div style={{
               position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
               background: isMatch ? 'var(--apple)' : 'var(--ink)',
-              color: '#fff', borderRadius: 10, padding: '4px 12px',
+              color: isMatch ? '#fff' : 'var(--paper)', borderRadius: 10, padding: '4px 12px',
               fontFamily: 'var(--font-num)', fontSize: compact ? 16 : 20, fontWeight: 700,
               fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 100
             }}>
@@ -588,7 +589,7 @@ function CoopWaiting({ roomId, roomData, userId, isHost, onStartGame, onLeave })
         {/* 플레이어 목록 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {uids.map((uid, i) => (
-            <div key={uid} style={{ ...coopUI.row, borderColor: uid === userId ? 'var(--leaf)' : 'var(--hairline)' }}>
+            <div key={uid} style={{ ...coopUI.row, borderColor: uid === userId ? 'var(--leaf-text)' : 'var(--hairline)' }}>
               <CoopBadge index={i} />
               <span style={coopUI.name}>{players[uid].displayName}</span>
               {uid === userId && <span style={{ fontSize: 12, color: 'var(--ink-mute)', flexShrink: 0 }}>나</span>}
@@ -648,7 +649,7 @@ function CoopResult({ roomData, userId, earned, onBack }) {
         {/* 개인 기여 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'left' }}>
           {uids.map((uid, i) => (
-            <div key={uid} style={{ ...coopUI.row, borderColor: uid === userId ? 'var(--leaf)' : 'var(--hairline)' }}>
+            <div key={uid} style={{ ...coopUI.row, borderColor: uid === userId ? 'var(--leaf-text)' : 'var(--hairline)' }}>
               <CoopBadge index={i} />
               <span style={coopUI.name}>
                 {players[uid].displayName}
@@ -709,12 +710,12 @@ function CoopJoin({ userId, displayName, onJoined, onBack }) {
             width: '100%', minHeight: 48, padding: '12px 16px', borderRadius: 12,
             border: error ? '1px solid var(--apple)' : '1px solid var(--hairline)',
             fontFamily: 'var(--font-mono)', fontSize: 18, textAlign: 'center',
-            background: '#fff', color: 'var(--ink)',
+            background: 'var(--surface)', color: 'var(--ink)',
             outline: 'none', boxSizing: 'border-box', letterSpacing: '0.05em'
           }}
           autoFocus
         />
-        {error && <div style={{ color: 'var(--apple-deep)', fontSize: 14, textAlign: 'center' }}>{error}</div>}
+        {error && <div style={{ color: 'var(--danger-text)', fontSize: 14, textAlign: 'center' }}>{error}</div>}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button onClick={handleJoin} disabled={off} style={coopUI.disabled(coopUI.btn, off)}>
@@ -862,7 +863,7 @@ function CoopScreen({ user, config, appleShape, onBack, breakpoint }) {
           </div>
 
           {error && (
-            <div style={{ padding: '10px 14px', background: 'var(--paper)', borderRadius: 12, border: '1px solid var(--hairline)', color: 'var(--apple-deep)', fontSize: 14 }}>
+            <div style={{ padding: '10px 14px', background: 'var(--paper)', borderRadius: 12, border: '1px solid var(--hairline)', color: 'var(--danger-text)', fontSize: 14 }}>
               {error}
             </div>
           )}
