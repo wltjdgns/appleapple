@@ -224,6 +224,7 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
                 {!isGuest && onNicknameEdit && <button onClick={onNicknameEdit} style={link}>닉네임 변경</button>}
                 <button onClick={onLogout} style={link}>{isGuest ? '나가기' : '로그아웃'}</button></>)}
         </p>
+        <AdSlot place="main" style={{ marginTop: 16 }} />
       </div>
       <FeedbackModal isOpen={modalOpen} onClose={() => setModalOpen(false)} type="suggestion" />
     </div>

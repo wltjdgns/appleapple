@@ -141,6 +141,7 @@ function ResultScreen({ score, config, reason, helped, earned, appleShape, onRes
             </div>
           </>
         )}
+        <AdSlot place="result" style={{ marginTop: 16 }} />
       </div>
     </div>
   );

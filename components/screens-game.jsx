@@ -588,17 +588,6 @@ function GameScreen({ engine, config, theme, onThemeToggle, customColor, onCusto
         }
       `}</style>
 
-      {/* AdSense 배너 */}
-      <div style={{ display: 'flex', justifyContent: 'center', overflow: 'hidden', maxHeight: (isMobile || isShortScreen) ? 0 : isTablet ? 42 : 60 }}>
-        <ins className="adsbygoogle"
-          style={{ display: 'block', width: '100%', height: (isMobile || isShortScreen) ? 0 : isTablet ? 36 : 50 }}
-          data-ad-client="ca-pub-7531779285959632"
-          data-ad-slot="AUTO"
-          data-ad-format="horizontal"
-          data-full-width-responsive="true" />
-        <script dangerouslySetInnerHTML={{ __html: '(adsbygoogle = window.adsbygoogle || []).push({});' }} />
-      </div>
-
       {/* Game Footer Actions */}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: (isMobile || isShortScreen) ? 8 : 12, paddingBottom: (isMobile || isShortScreen) ? 4 : 10,
         paddingRight: multiState && timeHelpOn && !chatVisible ? 76 : 0 }}>
