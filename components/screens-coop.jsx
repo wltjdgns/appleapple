@@ -664,7 +664,7 @@ function CoopResult({ roomData, userId, earned, onBack }) {
 
         {earned && (earned.lines.length > 0 || earned.error) && <CoinEarned earned={earned} />}
 
-        <button onClick={onBack} style={coopUI.btn}>메인으로 돌아가기</button>
+        <button onClick={onBack} style={coopUI.btn}>처음으로</button>
         <AdSlot place="result" style={{ marginTop: 16 }} />
       </div>
     </div>

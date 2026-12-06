@@ -132,10 +132,10 @@ function ResultScreen({ score, config, reason, helped, earned, appleShape, onRes
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <PrimaryButton onClick={onRestart} variant="primary">같은 설정으로 한 번 더</PrimaryButton>
+              <PrimaryButton onClick={onRestart} variant="primary">한 판 더</PrimaryButton>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                 <button onClick={onNewSettings} style={RS_BTN}>다른 설정</button>
-                <button onClick={onMain} style={RS_BTN}>메인으로</button>
+                <button onClick={onMain} style={RS_BTN}>처음으로</button>
                 <button onClick={onLeaderboard} style={RS_BTN}>랭킹</button>
               </div>
             </div>
@@ -169,7 +169,7 @@ function RsPageHeader({ title, subtitle, onMain }) {
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink)', margin: 0 }}>{title}</h1>
         <p style={{ fontSize: 14, color: 'var(--ink-mute)', margin: '6px 0 0' }}>{subtitle}</p>
       </div>
-      <button onClick={onMain} style={RS_BACK}>메인으로</button>
+      <button onClick={onMain} style={RS_BACK}>처음으로</button>
     </div>
   );
 }
@@ -243,7 +243,7 @@ function RecordsScreen({ records, appleShape, onMain, breakpoint }) {
   return (
     <div style={RS_PAGE}>
       <div style={RS_INNER}>
-        <RsPageHeader title="내 기록" subtitle="모드별 점수와 판수" onMain={onMain} />
+        <RsPageHeader title="기록" subtitle="모드별 점수와 판수" onMain={onMain} />
 
         {totalPlays > 0 && (
           <div style={{ ...RS_CARD, padding: 'clamp(14px, 3vw, 20px)', display: 'flex', flexDirection: 'column', gap: 16 }}>

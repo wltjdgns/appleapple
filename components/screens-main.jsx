@@ -167,6 +167,25 @@ function CoinEarned({ earned }) {
   );
 }
 
+// a 2x3 corner of a board: the drag box holds 1+4+3+2 = 10
+function MS_HowTo() {
+  const cell = 26, nums = [1, 4, 8, 3, 2, 6];
+  return (
+    <div data-howto style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px', borderRadius: 14,
+      background: 'var(--paper)', border: '1px solid var(--hairline)', textAlign: 'left' }}>
+      <div aria-hidden="true" style={{ position: 'relative', flexShrink: 0, display: 'grid', gridTemplateColumns: `repeat(3, ${cell}px)`, gap: 2,
+        padding: 4, borderRadius: 8, background: 'var(--board)' }}>
+        {nums.map((n, i) => <AppleCell key={i} n={n} size={cell} />)}
+        <div style={{ position: 'absolute', left: 2, top: 2, width: cell * 2 + 6, height: cell * 2 + 6, borderRadius: 6,
+          border: '2px solid var(--select)', background: 'var(--select-fill)', boxSizing: 'border-box' }} />
+      </div>
+      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--ink-soft)', wordBreak: 'keep-all' }}>
+        드래그로 사과를 네모나게 묶어 합이 10이면 따요. 많이 딸수록 점수가 올라요.
+      </p>
+    </div>
+  );
+}
+
 function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout, onLoginAsGuest, onMultiplayer, onNicknameEdit }) {
   const [modalOpen, setModalOpen] = React.useState(false);
   const [askName, setAskName] = React.useState(false);
@@ -194,15 +213,15 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
       <div style={{ width: 'min(340px, 88vw)', textAlign: 'center' }}>
         <img src="face.png?v=2" alt="" style={{ display: 'block', margin: '0 auto', width: 'min(168px, 24vh)', height: 'auto' }} />
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink)', margin: '6px 0 0' }}>사과사과게임</h1>
-        <p style={{ fontSize: 14, color: 'var(--ink-mute)', margin: '6px 0 0' }}>합이 10이 되게 묶어서 따기</p>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink)', margin: '6px 0 0' }}>멀티 사과게임</h1>
+        <p style={{ fontSize: 14, color: 'var(--ink-mute)', margin: '6px 0 0' }}>숫자 사과를 묶어 10 만들기</p>
         <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
           <CoinPill />
           {!Coins.persistent() && <p style={{ fontSize: 13, color: 'var(--ink-mute)', margin: 0 }}>로그인하면 코인이 저장됩니다</p>}
         </div>
 
         <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <button onClick={soloStart} style={{ ...btn, background: 'var(--accent)', color: '#fff' }}>혼자 하기</button>
+          <button onClick={soloStart} style={{ ...btn, background: 'var(--accent)', color: '#fff' }}>싱글플레이</button>
           {askName && !user && (
             <input autoFocus value={guestName} maxLength={12} placeholder="닉네임 (비우면 자동)"
               onChange={(e) => setGuestName(e.target.value)}
@@ -210,13 +229,15 @@ function MainScreen({ onStart, onRecords, onLeaderboard, user, onLogin, onLogout
               style={{ padding: 14, borderRadius: 12, border: '1px solid var(--hairline)', fontSize: 16,
                 fontFamily: 'inherit', textAlign: 'center', background: 'var(--surface)' }} />
           )}
-          <button onClick={multiStart} style={btn}>{askName && !user ? '이 닉네임으로 같이 하기' : '같이 하기'}</button>
+          <button onClick={multiStart} style={btn}>{askName && !user ? '이 닉네임으로 멀티플레이' : '멀티플레이'}</button>
           <div style={{ display: 'flex', gap: 10 }}>
             {user && <button onClick={onRecords} style={small}>기록</button>}
             <button onClick={onLeaderboard} style={small}>랭킹</button>
             <button onClick={() => setModalOpen(true)} style={small}>의견 보내기</button>
           </div>
         </div>
+
+        <MS_HowTo />
 
         <p style={{ marginTop: 28, fontSize: 13, color: 'var(--ink-mute)' }}>
           {!user ? (<>로그인하면 기록이 남습니다<button onClick={onLogin} style={link}>구글 로그인</button></>)

@@ -356,7 +356,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
     return (
       <div style={pageStyle}>
         <div style={{ width: 'min(340px, 100%)', margin: 'auto', textAlign: 'center' }}>
-          <h1 style={{ ...sectionTitle, fontSize: 26 }}>같이 하기</h1>
+          <h1 style={{ ...sectionTitle, fontSize: 26 }}>멀티플레이</h1>
           <p style={subtitleStyle}>방을 만들거나 열린 방에 들어가세요</p>
 
           {error && <div style={{ marginTop: 20, textAlign: 'left' }}>{errorBox()}</div>}
@@ -385,7 +385,7 @@ function LobbyScreen({ user, config, onConfigChange, onGameStart, onBack, onCoop
             )}
           </div>
 
-          <button onClick={onBack} style={{ ...linkButton, marginTop: 16 }}>메인으로</button>
+          <button onClick={onBack} style={{ ...linkButton, marginTop: 16 }}>처음으로</button>
         </div>
       </div>
     );
