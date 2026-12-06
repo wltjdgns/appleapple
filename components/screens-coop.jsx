@@ -109,6 +109,7 @@ function CoopGrid({ board, cellSize, mySelection, otherSelection, isHost, appleS
 
 // ─── 협력 게임 화면 ──────────────────────────────────────────────────────────
 function CoopGame({ roomId, roomData, userId, isHost, config, appleShape, onFinish, onLeave, breakpoint }) {
+  React.useEffect(() => { GameHub.setPlaying(true); return () => GameHub.setPlaying(false); }, []);
   const GAP = 2;
   const PADDING = 4;
 

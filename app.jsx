@@ -139,6 +139,8 @@ function App() {
     return () => window.removeEventListener('popstate', handlePop);
   }, [screen, engine]);
 
+  useEffect(() => { GameHub.setPlaying(screen === 'game'); }, [screen]);
+
   // Apply theme to :root
   useEffect(() => {
     const activeTheme = screen === 'game' ? theme : 'original';
